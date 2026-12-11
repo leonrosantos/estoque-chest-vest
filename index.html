@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#172b4d" />
+  <title>Estoque | Chest Vests</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">CV</div>
+        <div><strong>CHEST VESTS</strong><span>CONTROLE DE ESTOQUE</span></div>
+      </div>
+      <div class="side-label">MENU PRINCIPAL</div>
+      <button class="nav-item active" data-view="scan"><span class="nav-icon">▦</span> Ler QR Code</button>
+      <button class="nav-item" data-view="products"><span class="nav-icon">▤</span> Produtos</button>
+      <button class="nav-item" data-view="labels"><span class="nav-icon">▧</span> Etiquetas QR</button>
+      <div class="sidebar-bottom">
+        <div class="status-dot"></div>
+        <div><b>Modo demonstração</b><small>Dados salvos neste dispositivo</small></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">ESTOQUE E EXPEDIÇÃO</div>
+          <h1 id="page-title">Leitura de endereço</h1>
+        </div>
+        <div class="user-chip"><div class="avatar">M</div><div><b>Marcos</b><small>Auxiliar de estoque</small></div></div>
+      </header>
+
+      <section class="view active" id="view-scan">
+        <div class="intro">
+          <div><h2>Encontre um produto rapidamente</h2><p>Leia o QR Code da prateleira para consultar e atualizar o estoque.</p></div>
+          <span class="pill green">● Sistema pronto</span>
+        </div>
+        <div class="scan-layout">
+          <div class="panel scanner-panel">
+            <div class="panel-heading"><div><h3>Leitor de QR Code</h3><p>Aponte a câmera para a etiqueta do endereço.</p></div><span class="camera-icon">▣</span></div>
+            <div id="reader-wrap"><div id="reader"></div><div class="scan-placeholder" id="scan-placeholder"><div class="scan-frame"><span></span><span></span><span></span><span></span><i>▦</i></div><b>Câmera pronta para leitura</b><small>Toque no botão abaixo para ativar a câmera.</small></div></div>
+            <div class="scan-actions"><button class="btn primary wide" id="start-scan">◎ Ativar câmera</button><button class="btn light wide hidden" id="stop-scan">Parar câmera</button></div>
+            <div class="or-divider"><span>OU INFORME O ENDEREÇO</span></div>
+            <div class="manual-row"><input id="manual-code" placeholder="Ex.: RUA-A-EST2-NIV3-CAIXAB" /><button class="btn dark" id="manual-search">Buscar</button></div>
+            <p class="helper">Dica: permita o acesso à câmera quando o navegador solicitar. A leitura funciona em HTTPS ou localhost.</p>
+          </div>
+          <div class="panel quick-panel">
+            <div class="panel-heading"><div><h3>Acesso rápido</h3><p>Produtos cadastrados para teste.</p></div><span class="count-badge" id="product-count">0</span></div>
+            <div id="quick-list" class="quick-list"></div>
+            <button class="btn outline wide" data-goto="products">Ver todos os produtos →</button>
+          </div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-card"><span class="stat-icon blue">▤</span><div><small>Produtos cadastrados</small><strong id="stat-products">0</strong></div></div>
+          <div class="stat-card"><span class="stat-icon orange">⚑</span><div><small>Estoque baixo</small><strong id="stat-low">0</strong></div></div>
+          <div class="stat-card"><span class="stat-icon green">▣</span><div><small>Unidades em estoque</small><strong id="stat-units">0</strong></div></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-product">
+        <button class="back-link" data-goto="scan">← Voltar para leitura</button>
+        <div id="product-detail"></div>
+      </section>
+
+      <section class="view" id="view-products">
+        <div class="intro"><div><h2>Produtos do estoque</h2><p>Consulte os itens e seus endereços de armazenamento.</p></div><button class="btn primary" id="add-product-btn">＋ Novo produto</button></div>
+        <div class="panel table-panel">
+          <div class="table-toolbar"><input id="product-filter" placeholder="⌕  Buscar por produto ou endereço..." /><span id="table-count"></span></div>
+          <div class="table-wrap"><table><thead><tr><th>PRODUTO</th><th>ENDEREÇO</th><th>QUANTIDADE</th><th>ESTOQUE MÍNIMO</th><th>STATUS</th><th></th></tr></thead><tbody id="products-table"></tbody></table></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-labels">
+        <div class="intro"><div><h2>Etiquetas com QR Code</h2><p>Gere e imprima uma etiqueta para cada endereço do estoque.</p></div><button class="btn primary" id="print-all">Imprimir etiquetas</button></div>
+        <div class="notice"><b>Como usar:</b> imprima as etiquetas e fixe cada QR Code na respectiva prateleira. O código identifica o endereço e abre o produto cadastrado nele.</div>
+        <div class="label-grid" id="label-grid"></div>
+      </section>
+
+      <footer>Chest Vests · Controle de Estoque <span>Protótipo front-end</span></footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="product-modal">
+    <div class="modal">
+      <div class="modal-head"><div><h3>Cadastrar produto</h3><p>Preencha os dados do item e seu endereço.</p></div><button class="close-btn" data-close>×</button></div>
+      <form id="product-form">
+        <label>Nome do produto<input name="name" required placeholder="Ex.: Colete tático preto" /></label>
+        <label>Endereço do estoque<input name="address" required placeholder="Rua A - Estante 2 - Nível 3 - Caixa B" /></label>
+        <label>Código do QR Code<input name="code" required placeholder="Ex.: RUA-A-EST2-NIV3-CAIXAB" /></label>
+        <div class="form-grid"><label>Quantidade atual<input name="qty" type="number" min="0" required value="0" /></label><label>Quantidade mínima<input name="min" type="number" min="0" required value="5" /></label></div>
+        <label>URL da foto (opcional)<input name="image" type="url" placeholder="https://..." /></label>
+        <div class="modal-actions"><button type="button" class="btn light" data-close>Cancelar</button><button type="submit" class="btn primary">Salvar produto</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
